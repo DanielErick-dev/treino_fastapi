@@ -1,5 +1,4 @@
 from typing import Annotated
-
 from fastapi import APIRouter, HTTPException, Path
 
 from app.schemas.missions import CreateMission, ResponseMission
@@ -19,7 +18,6 @@ async def create_mission(mission: CreateMission) -> ResponseMission:
     new_mission = ResponseMission(id=contador, **mission.model_dump())
     missions.append(new_mission)
     return new_mission
-
 
 @router.get("/", status_code=200)
 async def response_mission() -> list[ResponseMission]:
