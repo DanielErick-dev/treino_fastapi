@@ -10,7 +10,7 @@ def client():
 
 
 @pytest.fixture(autouse=True)
-def limpar_missoes():
+def reset_missions():
     missions_router.missions.clear()
     missions_router.contador = 0
     yield
