@@ -11,6 +11,7 @@ def seeded_missions(client):
         response = client.post("/missions/", json=mission)
         assert response.status_code == 201
 
+
 # POST /missions/
 def test_create_mission(client):
     response = client.post(
@@ -22,7 +23,8 @@ def test_create_mission(client):
         "id": 1,
         "title": "Missão Escarlate",
         "reward": 2, 
-        "difficulty": 3
+        "difficulty": 3,
+        "coin": 1
     }
 
 
@@ -34,13 +36,21 @@ def test_create_mission_with_negative_reward_returns_422(client):
     assert response.status_code == 422
 
 
+def test_create_mission_with_coin_above_2000_returns_422(client):
+    response = client.post(
+        "missions/",
+        json={"title": "Mission Test Error 422", "reward": 4, "difficulty": 2, "coin": 3000}
+    )
+    assert response.status_code == 422
+
+
 # GET /missions/
 def test_list_missions(client, seeded_missions):
     response = client.get("/missions/")
     assert response.status_code == 200
     assert response.json() == [
-        {"title": "Missão Escarlate", "reward": 2, "difficulty": 3, "id": 1},
-        {"title": "Missão SuperNova", "reward": 5, "difficulty": 2, "id": 2}
+        {"title": "Missão Escarlate", "reward": 2, "difficulty": 3, "id": 1, "coin": 1},
+        {"title": "Missão SuperNova", "reward": 5, "difficulty": 2, "id": 2, "coin": 1}
     ]
 
 
@@ -54,7 +64,8 @@ def test_get_mission_by_id(client, seeded_missions):
         "id": 1,
         "title": "Missão Escarlate", 
         "reward": 2, 
-        "difficulty": 3
+        "difficulty": 3,
+        "coin": 1
     }
 
 
@@ -67,7 +78,7 @@ def test_get_missing_mission_returns_404(client, seeded_missions):
 
 # PUT /missions/{mission_id}
 def test_update_mission(client, seeded_missions):
-    updated_data = {"title": "Missão SuperMan", "reward": 5, "difficulty": 5}
+    updated_data = {"title": "Missão SuperMan", "reward": 5, "difficulty": 5, "coin": 2}
 
     response = client.put("/missions/1", json=updated_data)
     assert response.status_code == 200
@@ -99,3 +110,4 @@ def test_delete_mission(client, seeded_missions):
         "/missions/1"
     )
     assert response_get.status_code == 404
+
